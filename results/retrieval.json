@@ -1,0 +1,43 @@
+{
+  "dataset": "BEIR SciFact, test split (queries with at least one positive judgement)",
+  "n_queries": 300,
+  "n_docs": 5183,
+  "device": "cpu",
+  "chunk_tokens": 128,
+  "rerank_depth": 50,
+  "latency_note": "per query, batch size 1, CPU, shared machine: expect noise of tens of percent",
+  "systems": {
+    "bm25": {
+      "ndcg@10": 0.6644511502901209,
+      "recall@10": 0.7849444444444444,
+      "mrr@10": 0.6325026455026455,
+      "recall@100": 0.8892222222222222,
+      "latency_ms_p50": 0.6971254997552023,
+      "latency_ms_p95": 0.8437167000920454
+    },
+    "dense": {
+      "ndcg@10": 0.6714774615394513,
+      "recall@10": 0.8128888888888889,
+      "mrr@10": 0.6280912698412698,
+      "recall@100": 0.9426666666666667,
+      "latency_ms_p50": 5.767729000581312,
+      "latency_ms_p95": 6.9405836502483
+    },
+    "hybrid": {
+      "ndcg@10": 0.7071211557845277,
+      "recall@10": 0.8280555555555555,
+      "mrr@10": 0.6740158730158731,
+      "recall@100": 0.9676666666666667,
+      "latency_ms_p50": 6.592875000023923,
+      "latency_ms_p95": 7.791281250956672
+    },
+    "hybrid_rerank": {
+      "ndcg@10": 0.6918330328896012,
+      "recall@10": 0.8255555555555556,
+      "mrr@10": 0.6572962962962963,
+      "recall@100": 0.9676666666666667,
+      "latency_ms_p50": 1015.3829584996856,
+      "latency_ms_p95": 1199.2638965000879
+    }
+  }
+}

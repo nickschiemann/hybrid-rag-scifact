@@ -1,0 +1,39 @@
+{
+  "metric": "ndcg@10",
+  "queries": 300,
+  "resamples": 10000,
+  "pairs": {
+    "hybrid - dense": {
+      "mean_diff": 0.0356436942450763,
+      "ci95": [
+        0.0054902435675636355,
+        0.06502789374445381
+      ],
+      "share_of_resamples_a_better": 0.9896
+    },
+    "hybrid - bm25": {
+      "mean_diff": 0.0426700054944068,
+      "ci95": [
+        0.021089715620482914,
+        0.0646835178814188
+      ],
+      "share_of_resamples_a_better": 0.9998
+    },
+    "dense - bm25": {
+      "mean_diff": 0.007026311249330493,
+      "ci95": [
+        -0.030411373451848554,
+        0.045013845224752595
+      ],
+      "share_of_resamples_a_better": 0.6454
+    },
+    "hybrid_rerank - hybrid": {
+      "mean_diff": -0.015288122894926535,
+      "ci95": [
+        -0.04502269505924658,
+        0.013323687006943821
+      ],
+      "share_of_resamples_a_better": 0.1505
+    }
+  }
+}

@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it."
+title: "Hybrid retrieval and re-ranking on SciFact: an evaluated RAG system"
+authors:
+  - family-names: Schiemann
+    given-names: Nick
+license: MIT
+repository-code: "https://github.com/nickschiemann/hybrid-rag-scifact"
+date-released: "2026-12-23"

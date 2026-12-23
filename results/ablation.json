@@ -1,0 +1,23 @@
+{
+  "dataset": "BEIR SciFact test, 300 queries",
+  "systems": {
+    "dense_chunked_128": {
+      "ndcg@10": 0.6714774615394513,
+      "recall@10": 0.8128888888888889,
+      "mrr@10": 0.6280912698412698,
+      "recall@100": 0.9426666666666667,
+      "latency_ms_p50": 8.765896000113571,
+      "n_vectors": 21218
+    },
+    "dense_unchunked": {
+      "ndcg@10": 0.6484032131749053,
+      "recall@10": 0.7883333333333333,
+      "mrr@10": 0.606845238095238,
+      "recall@100": 0.925,
+      "latency_ms_p50": 5.156395999620145,
+      "n_vectors": 5183
+    }
+  },
+  "max_seq_length": 256,
+  "docs_over_window_share": 0.7158016592706926
+}
