@@ -5,7 +5,7 @@
 
 **Research question.** On biomedical claim retrieval, how much do hybrid search, chunking and cross-encoder re-ranking each add over a single retriever?
 
-**Short answer** (300 test queries): hybrid BM25 + dense retrieval beats either alone (nDCG@10 0.707 vs 0.672 dense, 0.665 BM25; paired bootstrap intervals exclude zero). A general-purpose re-ranker did not help.
+**Short answer** (300 test queries): hybrid BM25 + dense retrieval scored highest (nDCG@10 0.707 vs 0.672 dense, 0.665 BM25). The gain over BM25 holds after correcting for four comparisons; the gain over dense retrieval does not, so treat it as suggestive. A general-purpose re-ranker did not help.
 
 A small retrieval-augmented generation (RAG) system over the BEIR SciFact corpus (5,183 biomedical abstracts).
 It covers chunking, dense embeddings with an exact vector index, BM25, reciprocal-rank-fusion (RRF) hybrid search,
@@ -98,12 +98,15 @@ the list keeps hybrid order.
 
 Paired bootstrap on nDCG@10 (`results/significance.json`; 10,000 resamples of the 300 queries):
 
-| Comparison | Mean difference | 95% interval | Sure? |
-|---|---:|---:|---|
-| Hybrid − dense | +0.0356 | [+0.0055, +0.0650] | yes, hybrid is higher |
-| Hybrid − BM25 | +0.0427 | [+0.0211, +0.0647] | yes, hybrid is higher |
-| Dense − BM25 | +0.0070 | [−0.0304, +0.0450] | no |
-| Re-ranked − hybrid | −0.0153 | [−0.0450, +0.0133] | no: the interval includes zero |
+| Comparison | Mean difference | 95% interval | 98.75% interval (Bonferroni, 4 comparisons) | Excludes 0 after correction? |
+|---|---:|---:|---:|---|
+| Hybrid − dense | +0.0356 | [+0.0055, +0.0650] | [−0.0022, +0.0725] | no (only uncorrected) |
+| Hybrid − BM25 | +0.0427 | [+0.0211, +0.0647] | [+0.0144, +0.0706] | yes |
+| Dense − BM25 | +0.0070 | [−0.0304, +0.0450] | [−0.0399, +0.0553] | no |
+| Re-ranked − hybrid | −0.0153 | [−0.0450, +0.0133] | [−0.0525, +0.0221] | no |
+
+`rag.significance` writes the uncorrected 95% intervals. The corrected column uses the same resamples with the
+0.625th and 99.375th percentiles.
 
 Ablation (`results/ablation.json`), dense retrieval only, same test queries:
 
@@ -125,8 +128,8 @@ Answer smoke test: `rag.ask` with Ollama qwen3:8b on 3 questions. This is a smok
 
 ### What the numbers say
 
-- Hybrid is the best system on all four metrics. Its nDCG@10 gain over dense (+0.036) and over BM25 (+0.043) both have
-  intervals that exclude zero. Dense alone is not clearly better than BM25 on these queries.
+- Hybrid has the highest score on all four metrics. Its nDCG@10 gain over BM25 (+0.043) holds after correction. Its gain
+  over dense (+0.036) does not, so this data does not establish it. Dense alone is not clearly better than BM25.
 - Re-ranking with the general-purpose MS MARCO cross-encoder did **not** improve results. nDCG@10 is 0.6918 vs 0.7071
   for hybrid, and the difference is not significant (interval includes zero). It does cost time: p50 goes from about 7 ms
   to about 1 s per query. I did not claim it helps, and I did not claim it lowers the score.
@@ -134,6 +137,9 @@ Answer smoke test: `rag.ask` with Ollama qwen3:8b on 3 questions. This is a smok
 
 ## Limitations
 
+- **`rag.ask` still re-ranks by default** although the evaluation gives no reason to: hybrid is at least as good and far
+  faster. It reflects the pipeline as originally designed; making hybrid the default is the next change.
+- **The chunking ablation has no interval.** The +0.023 is a point difference.
 - **Small test set.** 300 queries and one benchmark. The bootstrap intervals above are the only uncertainty measure.
   Results for re-ranking and for dense vs BM25 are inconclusive.
 - **Answer quality is not measured.** Three smoke-test questions only. There is no faithfulness or citation-precision
@@ -150,6 +156,16 @@ Answer smoke test: `rag.ask` with Ollama qwen3:8b on 3 questions. This is a smok
 - **BM25 is basic.** Lowercased words, no stemming, no stopword list.
 - **Chunks are sentence-packed with no overlap.** Sentences longer than the budget are split by word.
 - **Only the Ollama path of the LLM layer has been run.** The Anthropic provider is untested here.
+
+## References
+
+- D. Wadden et al. (2020). *Fact or Fiction: Verifying Scientific Claims* (SciFact). [arXiv:2004.14974](https://arxiv.org/abs/2004.14974)
+- N. Thakur et al. (2021). *BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models*. [arXiv:2104.08663](https://arxiv.org/abs/2104.08663)
+- S. Robertson, H. Zaragoza (2009). *The Probabilistic Relevance Framework: BM25 and Beyond*. [doi:10.1561/1500000019](https://doi.org/10.1561/1500000019)
+- G. Cormack, C. Clarke, S. Büttcher (2009). *Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods*. SIGIR. [doi:10.1145/1571941.1572114](https://doi.org/10.1145/1571941.1572114)
+- N. Reimers, I. Gurevych (2019). *Sentence-BERT*. [arXiv:1908.10084](https://arxiv.org/abs/1908.10084)
+- W. Wang et al. (2020). *MiniLM*. [arXiv:2002.10957](https://arxiv.org/abs/2002.10957)
+- P. Bajaj et al. (2016). *MS MARCO*. [arXiv:1611.09268](https://arxiv.org/abs/1611.09268)
 
 ## Licences and data
 
