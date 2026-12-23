@@ -177,7 +177,7 @@ Answer smoke test: `rag.ask` with Ollama qwen3:8b on 3 questions. This is a smok
 
 ## Development
 
-Built with AI assistance (Claude). Reported numbers come from the scripts and result files in this repository.
+Built with Python and Claude. Reported numbers come from the scripts and result files in this repository.
 
 ## Licence
 
